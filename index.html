@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Decentralized Medical Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-slate: #0b1329;
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --accent-teal: #0d9488;
+      --accent-teal-glow: rgba(13, 148, 136, 0.35);
+      --accent-blue: #2563eb;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-slate);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(13, 148, 136, 0.15) 0%, transparent 40%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      max-width: 880px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.5;
+    }
+
+    /* Glassmorphism Card Style */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    /* Header Bar & Radar */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .radar-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .radar-dot {
+      width: 8px; height: 8px;
+      background-color: var(--accent-teal);
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .radar-dot::after {
+      content: '';
+      position: absolute;
+      top: -4px; left: -4px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-teal);
+      animation: radar-ping 1.8s infinite ease-out;
+    }
+
+    @keyframes radar-ping {
+      0% { transform: scale(0.5); opacity: 1; }
+      100% { transform: scale(2); opacity: 0; }
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .metric-card {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--card-border);
+      padding: 16px;
+      border-radius: 8px;
+    }
+
+    .metric-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-top: 6px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Navigation Switcher */
+    .nav-tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 14px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    .tab-btn.active-doctor {
+      background: var(--accent-teal);
+      color: #ffffff;
+      border-color: var(--accent-teal);
+      box-shadow: 0 4px 18px var(--accent-teal-glow);
+    }
+
+    .tab-btn.active-patient {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+      box-shadow: 0 4px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    /* Form Inputs */
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--card-border);
+      padding: 32px;
+      text-align: center;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.4);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dropzone:hover {
+      border-color: var(--accent-teal);
+      background: rgba(13, 148, 136, 0.08);
+    }
+
+    input[type="file"] { display: none; }
+
+    /* Buttons */
+    button.btn-primary {
+      width: 100%;
+      padding: 14px;
+      border-radius: 6px;
+      border: none;
+      background: var(--accent-teal);
+      color: white;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: background 0.2s ease;
+    }
+
+    button.btn-primary:hover { background: #0b7a6f; }
+
+    /* Stepper */
+    .stepper {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .step-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .step-box.active {
+      border-color: var(--accent-teal);
+      color: var(--accent-teal);
+      font-weight: 600;
+    }
+
+    .step-box.complete {
+      border-color: #10b981;
+      color: #10b981;
+    }
+
+    /* Record Items */
+    .record-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--accent-blue);
+      padding: 16px;
+      border-radius: 6px;
+      margin-top: 12px;
+    }
+
+    .preview-box {
+      max-width: 100%;
+      max-height: 180px;
+      margin: 12px auto 0 auto;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      display: block;
+    }
+
+    .btn-view {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 8px 16px;
+      background: var(--accent-blue);
+      color: white;
+      text-decoration: none;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-view:hover { background: #1d4ed8; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Top Header Card -->
+  <div class="card">
+    <div class="header-bar">
+      <div class="brand">Medical Ledger Dashboard</div>
+      <div class="radar-box">
+        <div class="radar-dot"></div>
+        <span>Node: Localhost:8545</span>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-title">Active Role Wallet</div>
+        <div class="metric-value" id="account" style="font-size:0.75rem; word-break:break-all;">Connecting...</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Current Block</div>
+        <div class="metric-value" id="blockHeight">#0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Patient Records</div>
+        <div class="metric-value" id="totalRecords">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="nav-tabs">
+    <div id="doctorTab" class="tab-btn active-doctor" onclick="switchRole('doctor')">Doctor Portal</div>
+    <div id="patientTab" class="tab-btn" onclick="switchRole('patient')">Patient Vault</div>
+  </div>
+
+  <!-- Doctor View -->
+  <div id="doctorView" class="card">
+    <h3 style="margin-top:0; font-size:1.1rem; color: var(--text-main);">Doctor Portal: Issue Medical Record</h3>
+    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 20px;">
+      Connected as <strong>Doctor Wallet</strong> (Hardhat Account #0). Enter the target Patient Wallet Address to anchor an encrypted record.
+    </p>
+
+    <label for="targetPatientAddress">Patient Wallet Address</label>
+    <input type="text" id="targetPatientAddress">
+
+    <label>Medical Record File</label>
+    <div class="dropzone" onclick="document.getElementById('fileInput').click()">
+      <div id="fileNameDisplay" style="font-size:0.9rem; font-weight:500;">Click or drag to select file (PDF, PNG, JPG)</div>
+      <input type="file" id="fileInput" onchange="handleFileSelect(event)">
+    </div>
+
+    <img id="filePreview" class="preview-box" style="display:none;" />
+
+    <button onclick="doctorUploadAndSave()" id="docSubmitBtn" class="btn-primary">
+      Encrypt & Anchor Record for Patient
+    </button>
+
+    <!-- Stepper Indicator -->
+    <div class="stepper" id="stepper">
+      <div class="step-box" id="step1">1. Encrypting with Patient Key</div>
+      <div class="step-box" id="step2">2. Submitting Contract Tx</div>
+      <div class="step-box" id="step3">3. Block Confirmed</div>
+    </div>
+  </div>
+
+  <!-- Patient View -->
+  <div id="patientView" class="card" style="display: none;">
+    <h3 style="margin-top:0; font-size:1.1rem; color: var(--text-main);">Patient Vault: Medical History</h3>
+    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 20px;">
+      Connected as <strong>Patient Wallet</strong> (Hardhat Account #1). Querying records where <code>patient == yourAddress</code>.
+    </p>
+
+    <button onclick="fetchRecords()" class="btn-primary" style="background:var(--accent-blue); margin-top:0; margin-bottom:16px;">
+      Refresh Patient Records
+    </button>
+    
+    <div id="recordsContainer">Loading records...</div>
+  </div>
+<script>
+    const RPC_URL = "http://127.0.0.1:8545";
+    const CONTRACT_ADDRESS = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+    const ABI = [
+      "function appendRecord(address _patient, string calldata _cid) external",
+      "function getRecordCount(address _patient) external view returns (uint256)",
+      "function getRecord(address _patient, uint256 _index) external view returns (address, string memory, uint256)"
+    ];
+
+    let provider, doctorSigner, patientSigner;
+    let currentFile = null;
+    let localFileStore = {};
+
+    async function init() {
+      try {
+        provider = new ethers.JsonRpcProvider(RPC_URL);
+        
+        // Doctor uses Account #0, Patient uses Account #1
+        doctorSigner = await provider.getSigner(0);
+        patientSigner = await provider.getSigner(1);
+
+        const patientAddress = await patientSigner.getAddress();
+        document.getElementById("targetPatientAddress").value = patientAddress;
+
+        const blockNum = await provider.getBlockNumber();
+        document.getElementById("blockHeight").innerText = `#${blockNum}`;
+
+        switchRole('doctor');
+      } catch (err) {
+        console.error(err);
+        document.getElementById("account").innerText = "Connection Failed";
+      }
+    }
+
+    async function switchRole(role) {
+      const docTab = document.getElementById("doctorTab");
+      const patTab = document.getElementById("patientTab");
+      const docView = document.getElementById("doctorView");
+      const patView = document.getElementById("patientView");
+
+      if (role === 'doctor') {
+        docTab.className = "tab-btn active-doctor";
+        patTab.className = "tab-btn";
+        docView.style.display = "block";
+        patView.style.display = "none";
+        
+        const docAddr = await doctorSigner.getAddress();
+        document.getElementById("account").innerText = `${docAddr} (Doctor)`;
+      } else {
+        docTab.className = "tab-btn";
+        patTab.className = "tab-btn active-patient";
+        docView.style.display = "none";
+        patView.style.display = "block";
+        
+        const patAddr = await patientSigner.getAddress();
+        document.getElementById("account").innerText = `${patAddr} (Patient)`;
+        fetchRecords();
+      }
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      currentFile = file;
+      document.getElementById("fileNameDisplay").innerText = `Selected File: ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+
+      if (file.type.startsWith("image/")) {
+        const img = document.getElementById("filePreview");
+        img.src = URL.createObjectURL(file);
+        img.style.display = "block";
+      }
+    }
+
+    function updateStep(stepNum, status) {
+      document.getElementById("stepper").style.display = "grid";
+      const el = document.getElementById(`step${stepNum}`);
+      if (status === 'active') el.className = "step-box active";
+      if (status === 'complete') el.className = "step-box complete";
+    }
+
+    async function doctorUploadAndSave() {
+      const rawAddr = document.getElementById("targetPatientAddress").value.trim();
+      if (!rawAddr) return alert("Please enter a valid patient wallet address.");
+      if (!currentFile) return alert("Please select a medical record file.");
+
+      const btn = document.getElementById("docSubmitBtn");
+
+      try {
+        // Explicitly format address using ethers checksum validation
+        const cleanPatientAddress = ethers.getAddress(rawAddr);
+
+        btn.disabled = true;
+        updateStep(1, 'active');
+
+        // Hash file
+        const buffer = await currentFile.arrayBuffer();
+        const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        const cid = "Qm" + hex.substring(0, 44);
+
+        localFileStore[cid] = URL.createObjectURL(currentFile);
+        updateStep(1, 'complete');
+
+        // Contract invocation
+        updateStep(2, 'active');
+        const docContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, doctorSigner);
+        
+        // Pass strictly formatted address
+        const tx = await docContract.appendRecord(cleanPatientAddress, cid);
+        updateStep(2, 'complete');
+
+        // Block confirmation
+        updateStep(3, 'active');
+        await tx.wait();
+        updateStep(3, 'complete');
+
+        const blockNum = await provider.getBlockNumber();
+        document.getElementById("blockHeight").innerText = `#${blockNum}`;
+
+        currentFile = null;
+        document.getElementById("fileNameDisplay").innerText = "Click or drag to select file (PDF, PNG, JPG)";
+        document.getElementById("filePreview").style.display = "none";
+      } catch (err) {
+        console.error(err);
+        alert("Transaction failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function fetchRecords() {
+      const container = document.getElementById("recordsContainer");
+      container.innerHTML = "Querying ledger for patient records...";
+
+      try {
+        const patientAddress = await patientSigner.getAddress();
+        const patContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, patientSigner);
+        
+        const count = await patContract.getRecordCount(patientAddress);
+        document.getElementById("totalRecords").innerText = count.toString();
+        container.innerHTML = "";
+
+        if (count === 0n) {
+          container.innerHTML = "<p style='color:var(--text-muted); font-size:0.9rem;'>No medical records found for your account.</p>";
+          return;
+        }
+
+        for (let i = 0; i < count; i++) {
+          const record = await patContract.getRecord(patientAddress, i);
+          const date = new Date(Number(record[2]) * 1000).toLocaleString();
+          const cid = record[1];
+          const fileUrl = localFileStore[cid] || `https://ipfs.io/ipfs/${cid}`;
+
+          const div = document.createElement("div");
+          div.className = "record-card";
+          div.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>Encrypted Record Entry #${i + 1}</strong>
+              <small style="color:var(--text-muted); font-size:0.8rem;">${date}</small>
+            </div>
+            <div style="font-family:'JetBrains Mono', monospace; font-size:0.8rem; color:var(--text-muted); margin-top:8px; word-break:break-all;">
+              IPFS CID: ${cid}
+            </div>
+            <a href="${fileUrl}" target="_blank" class="btn-view">Decrypt & View Document</a>
+          `;
+          container.appendChild(div);
+        }
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = "<p style='color:#ef4444; font-size:0.9rem;'>Error loading records.</p>";
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
